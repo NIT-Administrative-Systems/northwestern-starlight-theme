@@ -27,8 +27,18 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
     </button>
 </northwestern-theme-toggle>
 
+{/*
+    Inlined so the button's state is right before the module script loads.
+    Starlight's ThemeProvider has already set `data-theme` in the head.
+*/}
 <script is:inline>
-    StarlightThemeProvider.updatePickers();
+    (() => {
+        const isDark = document.documentElement.dataset.theme === "dark";
+        document.querySelectorAll("northwestern-theme-toggle button").forEach((button) => {
+            button.setAttribute("aria-label", `${button.getAttribute("title")}: ${isDark ? "light" : "dark"}`);
+            button.setAttribute("aria-pressed", String(isDark));
+        });
+    })();
 </script>
 
 <script>
@@ -55,7 +65,10 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
     }
 
     function onThemeChange(theme: Theme): void {
-        StarlightThemeProvider.updatePickers(theme);
+        // Keep any of Starlight's own theme selects on the page in step.
+        document.querySelectorAll<HTMLSelectElement>("starlight-theme-select select").forEach((select) => {
+            select.value = theme;
+        });
         document.documentElement.dataset.theme = theme === "auto" ? getPreferredColorScheme() : theme;
         storeTheme(theme);
         syncToggleButtons();
@@ -65,11 +78,9 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
         const currentTheme = parseTheme(document.documentElement.dataset.theme);
         const nextTheme = currentTheme === "dark" ? "light" : "dark";
 
-        document.querySelectorAll("northwestern-theme-toggle button").forEach((button) => {
-            if (button instanceof HTMLButtonElement) {
-                button.setAttribute("aria-label", `${button.title}: ${nextTheme}`);
-                button.setAttribute("aria-pressed", String(currentTheme === "dark"));
-            }
+        document.querySelectorAll<HTMLButtonElement>("northwestern-theme-toggle button").forEach((button) => {
+            button.setAttribute("aria-label", `${button.title}: ${nextTheme}`);
+            button.setAttribute("aria-pressed", String(currentTheme === "dark"));
         });
     }
 
