@@ -137,7 +137,8 @@ const imageWidth = themeConfig.homepage.imageWidth;
         color: var(--sl-color-white);
     }
 
-    .tagline {
+    /* Outranks `.copy > *` under every Astro `scopedStyleStrategy`. */
+    .copy > .tagline {
         font-size: clamp(var(--sl-text-base), calc(0.0625rem + 1.5vw), var(--sl-text-lg));
         color: var(--sl-color-gray-2);
         max-width: 90vw;
