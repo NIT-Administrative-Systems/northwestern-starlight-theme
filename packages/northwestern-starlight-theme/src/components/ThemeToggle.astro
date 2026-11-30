@@ -27,8 +27,18 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
     </button>
 </northwestern-theme-toggle>
 
+{/*
+    Inlined so the button's state is right before the module script loads.
+    Starlight's ThemeProvider has already set `data-theme` in the head.
+*/}
 <script is:inline>
-    StarlightThemeProvider.updatePickers();
+    (() => {
+        const isDark = document.documentElement.dataset.theme === "dark";
+        document.querySelectorAll("northwestern-theme-toggle button").forEach((button) => {
+            button.setAttribute("aria-label", `${button.getAttribute("title")}: ${isDark ? "light" : "dark"}`);
+            button.setAttribute("aria-pressed", String(isDark));
+        });
+    })();
 </script>
 
 <script>
@@ -55,7 +65,10 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
     }
 
     function onThemeChange(theme: Theme): void {
-        StarlightThemeProvider.updatePickers(theme);
+        // Keep any of Starlight's own theme selects on the page in step.
+        document.querySelectorAll<HTMLSelectElement>("starlight-theme-select select").forEach((select) => {
+            select.value = theme;
+        });
         document.documentElement.dataset.theme = theme === "auto" ? getPreferredColorScheme() : theme;
         storeTheme(theme);
         syncToggleButtons();
@@ -65,11 +78,9 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
         const currentTheme = parseTheme(document.documentElement.dataset.theme);
         const nextTheme = currentTheme === "dark" ? "light" : "dark";
 
-        document.querySelectorAll("northwestern-theme-toggle button").forEach((button) => {
-            if (button instanceof HTMLButtonElement) {
-                button.setAttribute("aria-label", `${button.title}: ${nextTheme}`);
-                button.setAttribute("aria-pressed", String(currentTheme === "dark"));
-            }
+        document.querySelectorAll<HTMLButtonElement>("northwestern-theme-toggle button").forEach((button) => {
+            button.setAttribute("aria-label", `${button.title}: ${nextTheme}`);
+            button.setAttribute("aria-pressed", String(currentTheme === "dark"));
         });
     }
 
@@ -95,7 +106,7 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
     }
 </script>
 
-<style>
+<style is:global>
     @layer northwestern {
         northwestern-theme-toggle {
             --nu-theme-toggle-duration: 400ms;
@@ -139,20 +150,20 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
             outline-offset: 2px;
         }
 
-        :global([data-theme="dark"]) northwestern-theme-toggle svg .sun {
+        [data-theme="dark"] northwestern-theme-toggle svg .sun {
             transform: scale(1.75);
         }
 
-        :global([data-theme="dark"]) northwestern-theme-toggle svg .sun-beams {
+        [data-theme="dark"] northwestern-theme-toggle svg .sun-beams {
             opacity: 0;
         }
 
-        :global([data-theme="dark"]) northwestern-theme-toggle svg .moon circle {
+        [data-theme="dark"] northwestern-theme-toggle svg .moon circle {
             transform: translateX(-7px);
         }
 
         @supports (cx: 1) {
-            :global([data-theme="dark"]) northwestern-theme-toggle svg .moon circle {
+            [data-theme="dark"] northwestern-theme-toggle svg .moon circle {
                 cx: 17;
                 transform: translateX(0);
             }
@@ -179,18 +190,18 @@ const accessibleLabel = Astro.locals.t("themeSelect.accessibleLabel");
                 }
             }
 
-            :global([data-theme="dark"]) northwestern-theme-toggle svg .sun {
+            [data-theme="dark"] northwestern-theme-toggle svg .sun {
                 transform: scale(1.75);
                 transition-duration: calc(var(--nu-theme-toggle-duration) / 2);
                 transition-timing-function: ease;
             }
 
-            :global([data-theme="dark"]) northwestern-theme-toggle svg .sun-beams {
+            [data-theme="dark"] northwestern-theme-toggle svg .sun-beams {
                 transform: rotateZ(-25deg);
                 transition-duration: calc(var(--nu-theme-toggle-duration) / 4);
             }
 
-            :global([data-theme="dark"]) northwestern-theme-toggle svg .moon circle {
+            [data-theme="dark"] northwestern-theme-toggle svg .moon circle {
                 transition-delay: calc(var(--nu-theme-toggle-duration) / 4);
                 transition-duration: var(--nu-theme-toggle-duration);
             }

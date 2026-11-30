@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-11-30
+
+### Added
+
+- **Starlight 0.43 support.** Starlight 0.43 removed the `StarlightThemeProvider` global that theme selects called to update themselves. The theme's sun and moon toggle called it, so on 0.43 it threw an error on every page, and clicking it threw before the theme changed. The toggle now keeps its own state, the way Starlight 0.43's `ThemeSelect` does. It stores the choice under `starlight-theme` in `localStorage`, follows the system color scheme until someone picks a theme, and keeps the header and mobile menu toggles in sync. It also sets its pressed state and label as soon as it renders, instead of waiting for its script to load. The toggle needs nothing from Starlight's theme provider beyond the `data-theme` attribute, so it works the same on Starlight 0.32 through 0.43 and the `@astrojs/starlight` peer range stays `>=0.32.0`.
+- **The theme looks the same under every Astro `scopedStyleStrategy`.** Starlight 0.43 no longer forces Astro's `"where"` strategy, so sites now get Astro's default `"attribute"` strategy, which gives scoped selectors higher specificity. On the homepage, that let the hero's `50ch` width cap override the tagline's own width, so the tagline wrapped sooner. The toggle's own scoped defaults also started to outrank the mobile menu's sizing rules. The tagline rule now outranks the width cap under any strategy, and the toggle's styles are global, so neither depends on how Astro scopes them. The theme leaves `scopedStyleStrategy` to each site. Your own components follow Starlight's change; to keep the old scoping for them, set `scopedStyleStrategy: "where"` in your Astro config, or in the options you pass to `defineNorthwesternConfig()`.
+
 ## [1.9.0] - 2026-11-10
 
 ### Added
@@ -254,7 +261,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - OpenAPI plugin compatibility with method badge preservation
 - Reduced motion support for transitions
 
-[Unreleased]: https://github.com/NIT-Administrative-Systems/northwestern-starlight-theme/compare/v1.9.0...HEAD
+[Unreleased]: https://github.com/NIT-Administrative-Systems/northwestern-starlight-theme/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/NIT-Administrative-Systems/northwestern-starlight-theme/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/NIT-Administrative-Systems/northwestern-starlight-theme/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/NIT-Administrative-Systems/northwestern-starlight-theme/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/NIT-Administrative-Systems/northwestern-starlight-theme/compare/v1.6.3...v1.7.0
